@@ -518,7 +518,7 @@ ACT.finger=function(T){var up=[0,0,0,0,0],fa=[0,0,0,0,0],s=mk(T,W/2,H*.2);s.fixe
   function cap(w,L){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w/2,-L,w,L+16,w/2);else ctx.rect(-w/2,-L,w,L+16)}
   A={top:10,bot:H-10,
    raw:function(p){var g=geo();for(var i=4;i>=0;i--){var f=FD[i],o=st(g,f,Math.max(fa[i],up[i])),hit;if(f.th)hit=segDist(p.x,p.y,o.x0,o.y0,o.tx,o.ty)<o.w*.8||segDist(p.x,p.y,o.x0,o.y0,g.hx+f.x*g.sc+Math.sin(f.aR)*f.len*g.sc,g.hy+f.y*g.sc-Math.cos(f.aR)*f.len*g.sc)<o.w*.7;else hit=Math.abs(p.x-o.x0)<o.w*.7&&p.y>o.y0-f.len*g.sc-14&&p.y<o.y0+FOLD*g.sc+10;
-      if(hit){var nc=up[i]?i:i+1;for(var k=0;k<5;k++)up[k]=k<nc?1:0;sfx.tok(i);var c=count();numFlash(c||'');if(c===T)setTimeout(function(){if(count()===T)good()},400);else if(c>T)setP('손가락이 너무 많아요! 하나 접어 봐요.<br><b>'+T+'개</b>만 펴요');return}}},
+      if(hit){var cc0=count(),nc=up[i]?Math.max(0,cc0-1):Math.min(5,cc0+1);for(var k=0;k<5;k++)up[k]=k<nc?1:0;sfx.tok(i);var c=count();numFlash(c||'');if(c===T)setTimeout(function(){if(count()===T)good()},400);else if(c>T)setP('손가락이 너무 많아요! 하나 접어 봐요.<br><b>'+T+'개</b>만 펴요');return}}},
    draw:function(t){var g=geo(),sc=g.sc,hx=g.hx,hy=g.hy,i,OUT='#d99a63',SK='#fbd3ae';ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     for(i=0;i<5;i++)fa[i]+=(up[i]-fa[i])*.2;
     var os=FD.map(function(f,i){return st(g,f,fa[i])});
@@ -535,6 +535,7 @@ ACT.finger=function(T){var up=[0,0,0,0,0],fa=[0,0,0,0,0],s=mk(T,W/2,H*.2);s.fixe
     /* 2) 접힌 손가락: 손바닥 위로 말려 내려와요 (손톱이 보여요) */
     for(i=0;i<5;i++){var f2=FD[i],o2=os[i];if(o2.up)continue;ctx.save();ctx.translate(o2.x0,o2.y0);ctx.rotate(o2.ang);var fg=ctx.createLinearGradient(-o2.w/2,0,o2.w/2,0);fg.addColorStop(0,'#f1b988');fg.addColorStop(.4,'#ffe4cb');fg.addColorStop(1,'#efb482');ctx.fillStyle=fg;ctx.strokeStyle=OUT;ctx.lineWidth=3.5;cap(o2.w,o2.L);ctx.fill();ctx.stroke();
       ctx.fillStyle='#fff1e8';ctx.strokeStyle='#e0aa82';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,-o2.L+o2.w*.42,o2.w*.29,o2.w*.36,0,0,6.3);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(200,130,80,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-o2.w*.22,-o2.L*.4);ctx.lineTo(o2.w*.22,-o2.L*.4);ctx.stroke();ctx.restore()}
+    var nx=count();if(nx<5&&busy===false){var on=os[nx],mx=on.th?(on.x0+on.tx)/2:on.x0,my=on.th?(on.y0+on.ty)/2:on.y0+FOLD*sc*.55,pl=.5+.4*Math.sin(t*4);ctx.globalAlpha=pl;ctx.strokeStyle='#ffe14d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mx,my,(20+2*Math.sin(t*4))*sc,0,6.3);ctx.stroke();ctx.globalAlpha=1}
     ctx.restore()}};
   setP('손가락을 <b>'+T+'개</b> 펴 봐요','손가락 '+T+'개를 펴 봐요')};
 ACT.flash=function(T){var s=mk(T,W/2,H*.36);s.fixed=true;s.rt=cr(T);relayout(s);slimes.push(s);var hidden=false;A={top:10,bot:H-110,draw:function(){if(hidden)cloud(W/2,H*.36,120)}};setP('잠깐 보여 줄게요! <b>잘 보세요</b>','잘 보세요');
