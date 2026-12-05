@@ -298,7 +298,13 @@ function col(h,l){return 'hsl('+Math.round(h)+','+(l?80:62)+'%,'+(l?68:42)+'%)'}
 function pcol(s){return col(s.hue,1)}
 sfx.win=function(){[523,659,784,1047].forEach(function(f,i){tone(f,f,.2,'triangle',.12,i*.09)});buzz([30,40,30,40,60])};
 var NAMES=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
-function say(t){try{if(P&&P.voice===false)return;var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(tx(t));u.lang=(LANG==='en'?'en-US':'ko-KR');u.rate=.85;s.speak(u)}catch(e){}}
+/*VOICE-START*/var VOICE={"하나":"v01","둘":"v02","셋":"v03","넷":"v04","다섯":"v05","여섯":"v06","일곱":"v07","여덟":"v08","아홉":"v09","열":"v10","영":"v11","하나도 없어요":"v12","그리고":"v13","다섯과":"v14","분홍 별을 찾았어요":"v15","하늘 별을 찾았어요":"v16","노랑 별을 찾았어요":"v17","딸기 조각을 찾았어요":"v18","오렌지 조각을 찾았어요":"v19","하트를 찾았어요":"v20","반짝이 별을 찾았어요":"v21","꽃을 찾았어요":"v22","곰돌이 젤리를 찾았어요":"v23","아기 오리를 찾았어요":"v24","키위 조각을 찾았어요":"v25","아이스크림을 찾았어요":"v26","무지개 막대를 찾았어요":"v27","체리를 찾았어요":"v28","조개를 찾았어요":"v29","수박 조각을 찾았어요":"v30","나비 리본을 찾았어요":"v31","보라 꽃을 찾았어요":"v32","구름을 찾았어요":"v33","더 큰 수를 눌러요":"x01","수만큼 칠해요":"x02","구슬이 몇 개일까요?":"x03","누가 더 적게 먹었을까요":"x04","누가 더 많이 먹었을까요":"x05","구슬의 개수만큼 손가락을 펴 봐요":"x06","몇 개였나요?":"x07","잘 보세요":"x08","같은 슬라임을 눌러요":"x09","본 만큼 꺼내요":"x10","같은 개수의 숫자를 선으로 이어요":"x11","같은 수 짝을 찾아요":"x12","구슬이 더 많은 쪽을 눌러요":"x13","이 숫자는 어떻게 읽을까요?":"x14","다른 하나를 찾아요":"x15","작은 수부터 차례로 눌러요":"x16","그림은 모두 몇 개일까요?":"x17","더 많은 쪽에 동그라미 해요":"x18","당겨서 하나씩 떼어 내요":"x19","구슬 수가 같은 두 슬라임을 찾아요":"x20","저울에 올려 봐요":"x21","더 작은 수에 동그라미 해요":"x22","점선을 따라 숫자를 써 봐요":"x23","이 말을 숫자로 쓰면?":"x24","구슬 영 개. 아무것도 꺼내지 않아요":"x25","구슬 1개를 꺼내요":"x26","구슬 2개를 꺼내요":"x27","구슬 3개를 꺼내요":"x28","구슬 4개를 꺼내요":"x29","구슬 5개를 꺼내요":"x30","구슬 6개를 꺼내요":"x31","하나로 모아서 구슬 2개가 되게 해요":"x32","하나로 모아서 구슬 3개가 되게 해요":"x33","하나로 모아서 구슬 4개가 되게 해요":"x34","하나로 모아서 구슬 5개가 되게 해요":"x35","하나로 모아서 구슬 6개가 되게 해요":"x36","빈칸에 알맞은 수는?":"y01","거꾸로 읽어요. 빈칸에 알맞은 수는?":"y02"};/*VOICE-END*/
+var VA=null,VQ=[];
+function stopVoice(){VQ=[];if(VA){try{VA.pause()}catch(e){}VA=null}try{speechSynthesis.cancel()}catch(e){}}
+function eul(w){var c=String(w).charCodeAt(String(w).length-1);return(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0)?'을':'를'}
+function vq(t){t=String(t).trim();if(t==='0')t='영';if(VOICE[t])return[VOICE[t]];var k=t.split(/\s+/),q=[],i;for(i=0;i<k.length;i++){if(!VOICE[k[i]])return null;q.push(VOICE[k[i]])}return q}
+function playQ(q){VQ=q.slice();(function nx(){var id=VQ.shift();if(!id)return;var a=new Audio('voice/'+id+'.mp3');VA=a;a.onended=function(){setTimeout(nx,50)};a.onerror=function(){VQ=[]};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})})()}
+function say(t){try{if(P&&P.voice===false)return;stopVoice();if(LANG!=='en'){var q=vq(t);if(q){playQ(q);return}}var s=window.speechSynthesis;if(!s)return;var u=new SpeechSynthesisUtterance(tx(t));u.lang=(LANG==='en'?'en-US':'ko-KR');u.rate=.85;s.speak(u)}catch(e){}}
 /* ---- 놀이터와 같은 슬라임 ---- */
 var capR=108;
 function rad(n){var b=n<=12?20+13*Math.sqrt(n):65+3.6*(Math.cbrt(n)-Math.cbrt(12));return b*Math.min(1,capR/117)}
@@ -509,7 +515,7 @@ function dropFor(ev){if(ev.t==='level')return giveDrop(LVDROP[ev.lv]);
   var pool=PARTS.map(function(p){return p.id}).filter(function(id){return !has(id)&&['gummy','duck','kiwi','shell','icecream','cherry'].indexOf(id)<0});if(!pool.length)pool=PARTS.map(function(p){return p.id});return giveDrop(pool[R(0,pool.length-1)])}
 var SURP=-1;
 function toastDrop(p){var d=document.createElement('div');d.className='tst';d.innerHTML='<img alt="" src="'+icon(p.id,56)+'"><span>✨ '+p.n+' 발견! (지금 '+p.total+'개)</span>';OV.appendChild(d);setTimeout(function(){d.style.display='none'},2600);sfx.bloop(0)}
-function showDrop(p,cb){var el=$('pop');el.innerHTML='<h2>✨ 신기한 파츠를 찾았어요! ✨</h2><img alt="" src="'+icon(p.id,200)+'"><div class="nm">'+p.n+'</div><div class="cp">'+p.cap+'</div><div class="cp" style="color:#8cf5c0">'+(p.total>1?'지금 '+p.total+'개!':'처음 모았어요!')+'</div><button class="btn y" id="pk">도감에 넣기</button>';el.classList.add('on');sfx.win();say(p.n+'을 찾았어요');
+function showDrop(p,cb){var el=$('pop');el.innerHTML='<h2>✨ 신기한 파츠를 찾았어요! ✨</h2><img alt="" src="'+icon(p.id,200)+'"><div class="nm">'+p.n+'</div><div class="cp">'+p.cap+'</div><div class="cp" style="color:#8cf5c0">'+(p.total>1?'지금 '+p.total+'개!':'처음 모았어요!')+'</div><button class="btn y" id="pk">도감에 넣기</button>';el.classList.add('on');sfx.win();say(p.n+eul(p.n)+' 찾았어요');
   el.querySelector('#pk').onclick=function(){ac();el.classList.remove('on');cb()}}
 var MAXMIX=30;
 function collection(){stopLoop();app.innerHTML='<div class="hd"><button class="chip" id="hback">← 홈</button><h1>내 슬라임 · 파츠 도감</h1><button class="chip" id="clr">비우기</button></div><div id="st" style="flex:none;height:300px;margin-top:6px"><canvas id="cv"></canvas><div id="ov"></div></div><div class="cap" id="cap">모은 파츠를 눌러서 슬라임에 섞어 봐요. 슬라임을 톡 누르면 출렁여요.</div><div class="grid" id="gr"></div>';
@@ -680,7 +686,7 @@ ACT.build5=function(T){T=Math.max(6,Math.min(7,T));var b=mk(5,W/2,H*.62);b.fixed
   ex.forEach(function(v,i){slimes.push(mk(v,W*(ex.length===1?.5:.3+.4*i),H*.22))})};
 /* Lv7: 쭉 당겨서 5개만 떼어 내기 */
 ACT.tear5=function(T){T=Math.max(6,Math.min(7,T));var s=mk(T,W/2,H*.45);slimes.push(s);
-  A={top:10,bot:H-10,pull:true,pullRel:true,pullStep:24,onPull:function(k){numFlash(k||'')},demo:'pull',onTap:onSlimeTap,onTear:function(q,pc){if(pc.n===5){numFlash(q.n);say('5와 '+nm(q.n));good()}else{bad(pc.n<5?'조금 더 쭉 당겨요. 구슬 5개가 될 때까지!':'너무 많이 떼었어요. 5개만 떼어 내요.');rejoin(q,pc)}}};
+  A={top:10,bot:H-10,pull:true,pullRel:true,pullStep:24,onPull:function(k){numFlash(k||'')},demo:'pull',onTap:onSlimeTap,onTear:function(q,pc){if(pc.n===5){numFlash(q.n);say('다섯과 '+nm(q.n));good()}else{bad(pc.n<5?'조금 더 쭉 당겨요. 구슬 5개가 될 때까지!':'너무 많이 떼었어요. 5개만 떼어 내요.');rejoin(q,pc)}}};
   setP('슬라임을 쭉 당겨서 구슬 <b>5개</b>만 떼어 내요<br><small style="font-size:15px;opacity:.85">(남은 슬라임은 몇 개일까요?)</small>','구슬 5개만 떼어 내요')};
 /* Lv8: 통에서 꺼내 붙여서 T 만들기 */
 ACT.fillJar=function(T){T=Math.max(8,Math.min(10,T));var k=R(2,4),b=mk(T-k,W/2,H*.3);b.fixed=true;slimes.push(b);
@@ -933,7 +939,7 @@ function closePlay(){var w=$('pgw');if(w&&w.parentNode)w.parentNode.removeChild(
 function openPlay(){closePlay();var w=document.createElement('div');w.id='pgw';w.style.cssText='position:fixed;inset:0;z-index:40;background:#1d1650';var f=document.createElement('iframe');f.title='Number Slime Play';f.setAttribute('allow','autoplay');f.style.cssText='border:0;width:100%;height:100%;display:block';
   f.srcdoc='<!doctype html><html lang="ko" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style><script>window.__ko='+(LANG==='ko'?'true':'false')+';window.__embed=1;<\/script></head><body>'+PLAY_SRC+'</body></html>';w.appendChild(f);document.body.appendChild(w)}
 window.addEventListener('message',function(e){var w=$('pgw');if(w&&w.firstChild&&e.source===w.firstChild.contentWindow&&e.data==='slime-levels')go('home')});
-function go(r){app.classList.remove('school');numsOn=false;MHUE=null;TVHUE=P.hue||150;stopLoop();win.classList.remove('on');$('pop').classList.remove('on');closeSheet();closePlay();ROUTE=r;window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(e){}
+function go(r){app.classList.remove('school');numsOn=false;MHUE=null;TVHUE=P.hue||150;stopLoop();win.classList.remove('on');$('pop').classList.remove('on');closeSheet();closePlay();ROUTE=r;window.scrollTo(0,0);try{stopVoice()}catch(e){}
   if(r==='splash')splash();else if(r==='home')home();else if(r==='path')pathScreen();else if(r==='col')collection();else if(r==='play')openPlay()}
 function menu(){go('path')}
 
@@ -1191,7 +1197,7 @@ app.addEventListener('click',function(e){var t=e.target,b=t.closest?t.closest('b
   else if(b.classList.contains('node')||b.classList.contains('bd')){pSheet(+b.getAttribute('data-n'))}});
 addEventListener('resize',function(){if(ROUTE==='path'){pBuild()}});
 
-app.addEventListener('click',function(e){var t=e.target;if(t.id==='back'){ac();go('path')}if(t.id==='vo'){ac();P.voice=P.voice===false?true:false;save();t.textContent=P.voice===false?'🔇':'🔊';if(P.voice===false)try{speechSynthesis.cancel()}catch(x){}}});
+app.addEventListener('click',function(e){var t=e.target;if(t.id==='back'){ac();go('path')}if(t.id==='vo'){ac();P.voice=P.voice===false?true:false;save();t.textContent=P.voice===false?'🔇':'🔊';if(P.voice===false)try{stopVoice()}catch(x){}}});
 
 go('splash');
 window.__t={CUR:function(){return cur},S:function(){return slimes},go:go,good:function(){good()},fin:function(){finish()},G:function(){return G},S:function(){return slimes},AA:function(){return A},reset:function(){slimes=[];parts=[];pull=null;drag=null;OV.innerHTML='';FT.innerHTML='';busy=false;A={top:10,bot:H-10}},ACT:ACT,start:start,round:function(){return rd0},mis:function(){return mis},P:P,menu:menu,get slimes(){return slimes},get A(){return A},get W(){return W},get H(){return H}};
