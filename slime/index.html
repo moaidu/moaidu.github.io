@@ -206,7 +206,7 @@ var I_PATS=[
  [/이어서 하기 · 레벨 (\d+)/g,'Continue · Level $1'],
  [/레벨 1~(\d+) 완료! 다음 레벨을 기다려요/g,'Levels 1–$1 done! More levels coming soon'],
  [/모은 파츠 (\d+) \/ (\d+)종 · 슬라임에 섞어 봐요/g,'Parts collected $1 / $2 · mix them into your slime'],
- [/시즌 1 · 깬 레벨 (\d+) \/ 132 \(지금은 레벨 1~(\d+)까지 열려 있어요\)/g,'Season 1 · Cleared $1 / 132 (levels 1–$2 are open for now)'],
+ [/시즌 1 · 깬 레벨 (\d+) \/ (\d+)/g,'Season 1 · Cleared $1 / $2'],
  [/Lv (\d+) 클리어!/g,'Lv $1 cleared!'],
  [/헷갈린 횟수 (\d+)번/g,'Mistakes: $1'],
  [/레벨 1~(\d+) · 아이가 하는 활동이에요\./g,'Levels 1–$1 · What your child does.'],
@@ -934,7 +934,7 @@ var BUILD_ID="2026.12.02 08:54";
 var AUTOTK=0;
 /* ===================== 화면 흐름: 시작 → 홈 → (놀이터 | 레벨 길 | 파츠 도감 | 부모 설정) ===================== */
 var PLV=DATA.LV,PST=DATA.ST,ROUTE='';
-var PLAYABLE=28; /* 지금 실제로 플레이되는 레벨 수 (레벨 1~6) */
+var PLAYABLE=PLV.length; /* 지금 실제로 플레이되는 레벨 수 */
 function closePlay(){var w=$('pgw');if(w&&w.parentNode)w.parentNode.removeChild(w)}
 function openPlay(){closePlay();var w=document.createElement('div');w.id='pgw';w.style.cssText='position:fixed;inset:0;z-index:40;background:#1d1650';var f=document.createElement('iframe');f.title='Number Slime Play';f.setAttribute('allow','autoplay');f.style.cssText='border:0;width:100%;height:100%;display:block';
   f.srcdoc='<!doctype html><html lang="ko" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style><script>window.__ko='+(LANG==='ko'?'true':'false')+';window.__embed=1;<\/script></head><body>'+PLAY_SRC+'</body></html>';w.appendChild(f);document.body.appendChild(w)}
@@ -1135,7 +1135,7 @@ function trailTo(c,a,e){var g1=$('pG1'),g2=$('pG2');if(!g1)return;var L=+g1.getA
 function pBurst(b){var p=PPOS[b],box=$('path');if(!p||!box)return;for(var i=0;i<9;i++){var sp=document.createElement('span');sp.className='pstar';sp.textContent=i%3?'⭐':'✨';sp.style.left=(p[0]-10)+'px';sp.style.top=(p[1]-20)+'px';sp.style.setProperty('--dx',(Math.random()*120-60)+'px');sp.style.animationDelay=(i*.04)+'s';box.appendChild(sp)}}
 function mpDots(){var d=0,h='',a=Math.floor(lv/8)*8,z=a+8;for(var i=a;i<z;i++)if(P.st[i]>0)d++;for(i=a;i<z;i++){h+='<i class="'+(i===lv&&P.st[i]>0?'n':P.st[i]>0?'d':'')+'"></i>'}return '<span>여행 진행 '+d+' / '+(z-a)+'</span>'+h}
 function pNextBtn(c,fresh){var old=$('p-next');if(old)old.style.display='none';if(c>PLAYABLE||(!P.free&&c>pLimit()))return;if(!fresh)return;var b=document.createElement('button');b.id='p-next';b.className='pbtn go';b.setAttribute('data-n',c);b.textContent='레벨 '+c+' 시작!';b.style.cssText='position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:30;font-size:20px;padding:14px 26px;animation:pulse 1.2s ease-in-out infinite';app.appendChild(b)}
-function pArrive(b){var pb=$('prog');if(pb){pb.firstChild.style.width=PTARGET.w+'%'}var pl=$('plab');if(pl)pl.textContent='시즌 1 · 깬 레벨 '+PTARGET.done+' / 132 (지금은 레벨 1~'+PLAYABLE+'까지 열려 있어요)';try{buzz([20,40,20])}catch(e){}pBurst(b);var bub=$('pBub');if(bub)bub.style.display='';var nd=document.querySelector('.node[data-n="'+b+'"]');if(nd){nd.style.animation='pulse .5s ease-in-out 3'}sfx.bloop(0);if(b<=PLAYABLE){pNextBtn(b,true);var _tk=++AUTOTK;setTimeout(function(){if(_tk===AUTOTK&&$('p-next')&&$('p-next').style.display!=='none'&&document.querySelector('.node[data-n="'+b+'"]')){start(b-1)}},1100)}else pToast('다음 레벨은 곧 열려요 🛠')}
+function pArrive(b){var pb=$('prog');if(pb){pb.firstChild.style.width=PTARGET.w+'%'}var pl=$('plab');if(pl)pl.textContent='시즌 1 · 깬 레벨 '+PTARGET.done+' / '+PLAYABLE;try{buzz([20,40,20])}catch(e){}pBurst(b);var bub=$('pBub');if(bub)bub.style.display='';var nd=document.querySelector('.node[data-n="'+b+'"]');if(nd){nd.style.animation='pulse .5s ease-in-out 3'}sfx.bloop(0);if(b<=PLAYABLE){pNextBtn(b,true);var _tk=++AUTOTK;setTimeout(function(){if(_tk===AUTOTK&&$('p-next')&&$('p-next').style.display!=='none'&&document.querySelector('.node[data-n="'+b+'"]')){start(b-1)}},1100)}else pToast('다음 레벨은 곧 열려요 🛠')}
 function pHop(a,b){var h=$('pHero');if(!h||!PPOS[a]||!PPOS[b]){pArrive(b);return}
   var A0=PPOS[a],B0=PPOS[b],sa=A0[0]>PL.cx?-1:1,sb=B0[0]>PL.cx?-1:1,x0=A0[0]+sa*66,y0=A0[1]+10,x1=B0[0]+sb*66,y1=B0[1]+10,T0=performance.now(),D=1250,top0=window.pageYOffset,top1=Math.max(0,B0[1]+($('path').offsetTop||0)-innerHeight*.5);
   function step(ts){var hh=$('pHero');if(!hh||ROUTE!=='path')return;var k=Math.min(1,(ts-T0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,hop=-Math.sin(k*Math.PI)*46;trailTo(b,a,e);hh.style.left=(x0+(x1-x0)*e)+'px';hh.style.top=(y0+(y1-y0)*e+hop)+'px';window.scrollTo(0,top0+(top1-top0)*e);if(k<1)requestAnimationFrame(step);else pArrive(b)}
@@ -1151,7 +1151,7 @@ function pBuild(){PL=pLayout();var c=pCur(),lim=pLimit(),h='',pts=[],pos={};
   PPOS=pos;var ANIM=(PANIM&&c===PANIM.from+1&&pos[PANIM.from])?PANIM:null;PANIM=null;if(pos[c]){var x=pos[c][0],y=pos[c][1],sd=x>PL.cx?-1:1,ox=x,oy=y,osd=sd;if(ANIM){ox=pos[ANIM.from][0];oy=pos[ANIM.from][1];osd=ox>PL.cx?-1:1}h+='<canvas id="pHero" class="hero" width="200" height="200" style="left:'+(ox+osd*66)+'px;top:'+(oy+10)+'px;width:100px;height:100px;margin:-74px 0 0 -50px;animation:none;filter:none"></canvas><div class="bub" id="pBub" style="left:'+x+'px;top:'+y+'px'+(ANIM?';display:none':'')+'">여기서 시작!</div>'}
   h+='<div class="signs" style="top:'+(PL.H-PY.PADB+34)+'px">🟢 출발!</div>';
   var el=$('path');el.style.height=PL.H+'px';el.innerHTML=pBackground()+svg+h;heroLoop();if(ANIM){setTimeout(function(){pHop(ANIM.from,c)},550)}else{pNextBtn(c,false)}var done=0;for(var i=1;i<=PLAYABLE;i++)if(pDone(i))done++;
-  PTARGET={w:Math.min(100,done/132*100),done:done};$('prog').firstChild.style.width=(ANIM?Math.max(0,(done-1))/132*100:PTARGET.w)+'%';if(ANIM)prepTrail(ANIM.from,c);$('plab').textContent='시즌 1 · 깬 레벨 '+(ANIM?done-1:done)+' / 132 (지금은 레벨 1~'+PLAYABLE+'까지 열려 있어요)'}
+  PTARGET={w:Math.min(100,done/PLAYABLE*100),done:done};$('prog').firstChild.style.width=(ANIM?Math.max(0,(done-1))/PLAYABLE*100:PTARGET.w)+'%';if(ANIM)prepTrail(ANIM.from,c);$('plab').textContent='시즌 1 · 깬 레벨 '+(ANIM?done-1:done)+' / '+PLAYABLE}
 function pScroll(){var c=Math.min(pCur(),PLV.length),it=PL.items.filter(function(x){return x.k==='n'&&x.n===c})[0];if(!it)return;window.scrollTo(0,Math.max(0,(PL.H-it.y)+($('path').offsetTop||0)-innerHeight*.5))}
 function pToast(t){var o=document.querySelector('.ptoast');if(o)o.style.display='none';var d=document.createElement('div');d.className='ptoast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.style.display='none'},1900)}
 function pSheet(n){var lk=!P.free&&n>pLimit();if(n<=PLAYABLE&&!lk){start(n-1);return}sfx.bad();pToast(lk?'앞 레벨을 먼저 깨면 열려요 🔒':'아직 준비 중이에요 🛠')}
