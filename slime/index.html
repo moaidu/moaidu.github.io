@@ -981,7 +981,7 @@ function drawMix(s,t){var r=rd(s),c0=tf(s,0,0,r);ctx.save();blobPath(s,t);ctx.cl
   OUTW=1;var hh=Math.round(s.hue),gl=ctx.createRadialGradient(c0[0],c0[1]-r*.2,r*.2,c0[0],c0[1],r*1.08);gl.addColorStop(0,'hsla('+hh+',90%,75%,.10)');gl.addColorStop(.7,'hsla('+hh+',75%,58%,.22)');gl.addColorStop(1,'hsla('+hh+',65%,40%,.42)');ctx.fillStyle=gl;ctx.fillRect(c0[0]-r*1.5,c0[1]-r*1.5,r*3,r*3);ctx.restore();
   var hp=tf(s,-r*.4,-r*.5,r);ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(hp[0],hp[1],r*.24,r*.11,-.6,0,6.3);ctx.fill();
   }
-function mascot(trav){ST=$('st');OV=$('ov');cv=$('cv');ctx=cv.getContext('2d');bind();resize();slimes=[];parts=[];pull=null;drag=null;busy=false;var m=mk(0,W/2,H*.55,{rt:Math.min(96,W*.27,H*.34),hue:(MHUE===null?(P.hue||150):MHUE)});m.fixed=true;slimes.push(m);
+function mascot(trav){ST=$('st');OV=$('ov');cv=$('cv');ctx=cv.getContext('2d');bind();resize();slimes=[];parts=[];pull=null;drag=null;busy=false;var m=mk(0,W/2,H*.55,{rt:Math.min(96,W*.27,H*.34),hue:(MHUE===null?(+P.hue||150):MHUE)});m.fixed=true;slimes.push(m);
   A={top:10,bot:H-10,draw:function(t){var q=slimes[0];if(!q)return;var r=rd(q);ctx.save();ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(q.x,q.y+r*.98,r*.85,r*.15,0,0,6.3);ctx.fill();ctx.restore();if(trav)travelerBack(function(u,v){return tf(q,u*r,v*r,r)},r,t,false)},onTap:function(s){s.amp=.8;jig(s,-10);sfx.squish();sfx.bloop(0);TV.happy=1},front:function(t){var q=slimes[0],r=rd(q);drawMix(q,t);var ff=function(u,v){return tf(q,u*r,v*r,r)};TV.happy*=.96;travelerFace(ff,r,t,TV.happy);if(trav)travelerFront(ff,r,t)}};startLoop()}
 /* ---- 시작 화면 ---- */
 
@@ -1038,7 +1038,7 @@ var SVG_PATH='<svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"
 var SVG_PLAY='<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5c10 0 17 7 17 17 0 4-1 5-1 8 0 6-7 10-16 10S6 36 6 30c0-3-1-4-1-8C5 12 12 5 22 5z" fill="#46d994" stroke="#1f9a63" stroke-width="2.5"/><circle cx="16.500" cy="22" r="2.600" fill="#23305a"/><circle cx="27.500" cy="22" r="2.600" fill="#23305a"/><path d="M18 28q4 3.500 8 0" stroke="#23305a" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>';
 function home(){var n=P.parts.length,tot=PARTS.length,cur=pCur(),dots='';var ab=Math.floor((cur-1)/8)*8;for(var k=ab+1;k<=ab+8;k++)dots+='<i class="'+(pDone(k)?'d':'')+'"></i>';
   var rec=P.parts.slice(-3).reverse(),ri='';rec.forEach(function(id,i){ri+='<img alt="" src="'+icon(id,36)+'" style="margin-left:'+(i?-10:0)+'px">'});if(!ri)ri='<span style="font-size:30px">🎀</span>';
-  app.innerHTML='<div class="hd"><button class="chip pchip" id="h-prof"><span class="dotc" style="background:hsl('+(P.hue||150)+',70%,55%)"></span>'+esc(P.name||'')+' ▾</button><span style="flex:1"></span>'+langChip('')+'<button class="chip" id="h-set" aria-label="Parent">⚙ 부모</button></div>'+
+  app.innerHTML='<div class="hd"><button class="chip pchip" id="h-prof"><span class="dotc" style="background:hsl('+(+P.hue||150)+',70%,55%)"></span>'+esc(P.name||'')+' ▾</button><span style="flex:1"></span>'+langChip('')+'<button class="chip" id="h-set" aria-label="Parent">⚙ 부모</button></div>'+
    '<div id="st" class="mst hero2"><canvas id="cv"></canvas><div id="ov"><div class="sb">'+esc(P.name||'')+', 안녕! 오늘도 같이 놀아요!</div></div></div>'+
    '<button class="hb h1 cta" id="h-path"><span class="ic">'+SVG_PATH+'</span><span class="tx"><b>슬라임 여행</b><small>'+(cur<=PLAYABLE?'이어서 하기 · 레벨 '+cur:(P.startLv>PLAYABLE&&!pDone(1)?'시작 지점: 레벨 '+P.startLv+' · 곧 열려요':'레벨 1~'+PLAYABLE+' 완료! 다음 레벨을 기다려요'))+'</small><span class="pd">'+dots+'</span></span><span class="go">▶</span></button>'+
    '<div class="two"><button class="hb h2" id="h-play"><span class="ic">'+SVG_PLAY+'</span><span class="tx"><b>놀이터</b><small>마음대로 자르고 합쳐 봐요</small></span></button>'+
@@ -1164,7 +1164,7 @@ function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&am
 function fixP(){normP(P);P.parts=P.parts.filter(function(id){return !!pById(id)});Object.keys(P.cnt).forEach(function(k){if(!pById(k))P.cnt[k]=0});P.mix=P.mix.filter(function(q){return !!pById(q.id)})}
 function profSwitch(i){G.cur=i;P=G.profiles[i];fixP();save();TVHUE=P.hue||150;closeSheet();go('home')}
 function profSheet(){var h='<h2>누구예요?</h2><div class="t2">여행을 떠날 친구를 골라요.</div><div style="margin:8px 0">';
-  G.profiles.forEach(function(p,i){h+='<button class="pbtn sub prow'+(i===G.cur?' cur':'')+'" data-prof="'+i+'"><span class="dotc" style="background:hsl('+(p.hue||150)+',70%,55%)"></span>'+esc(p.name)+'</button>'});
+  G.profiles.forEach(function(p,i){h+='<button class="pbtn sub prow'+(i===G.cur?' cur':'')+'" data-prof="'+i+'"><span class="dotc" style="background:hsl('+(+p.hue||150)+',70%,55%)"></span>'+esc(p.name)+'</button>'});
   h+='</div><div class="row"><button class="pbtn sub" data-newprof="1">＋ 새 프로필 (부모 확인)</button><button class="pbtn go" data-close="1">닫기</button></div>';openSheet(h)}
 function profileCreate(first){numsOn=false;stopLoop();closeSheet();PF={hue:150,name:''};
   app.innerHTML='<div class="pcr">'+(first?'':'<button class="chip" id="pf-cancel">← 취소</button>')+'<h2 class="pt1">누가 여행을 떠날까요?</h2><div id="st" class="mst" style="height:180px"><canvas id="cv"></canvas><div id="ov"></div></div>'+
