@@ -1159,7 +1159,7 @@ function pMap(on){$('pov').classList.toggle('on',on);$('povx').classList.toggle(
   $('povw').innerHTML=h;var cc=document.querySelector('#pov .card.cur');if(cc)cc.scrollIntoView({block:'center'})}
 
 /* ===================== 프로필 (아이마다 시작 지점이 달라요) ===================== */
-var HUES=[150,330,200,45,270,20],START_CARDS=[[1,'수를 세어 봐요','🍎🍎🍎 → 3','하나, 둘, 셋 … 다섯까지 세어요'],[9,'10까지의 수','7 > 4','10까지 세고 크고 작은 수를 비교해요'],[19,'가르기 · 모으기','5 = 2 + 3','수를 둘로 가르고 다시 모아요'],[29,'9까지 덧셈 · 뺄셈','4 + 3 = ?','한 자리 수끼리 더하고 빼요'],[43,'50까지의 수','17 = 10 + 7','두 자리 수를 읽고 비교해요'],[60,'받아올림 덧셈','8 + 5 = ?','10을 만들어서 더해요'],[67,'두 자리 수 덧셈 · 뺄셈','34 + 25 = ?','십의 자리와 일의 자리로 나눠서 계산해요'],[73,'세 자리 수 · 곱셈의 시작','203 · 3 × 4','백, 십, 일의 자리와 곱셈의 뜻을 알아요'],[91,'곱셈구구','7 × 8 = ?','곱셈구구로 바로 풀어요'],[110,'나눗셈','36 ÷ 4 = ?','똑같이 나누고 몫과 나머지를 구해요'],[125,'분수와 소수','1/2 과 1/3','분수와 소수의 크기를 비교해요']],PF={hue:150,name:''};
+var HUES=[150,330,200,45,270,20],START_CARDS=[[1,'수를 세어 봐요','🍎🍎🍎 → 3','하나, 둘, 셋 … 다섯까지 세어요']],PF={hue:150,name:''};
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fixP(){normP(P);P.parts=P.parts.filter(function(id){return !!pById(id)});Object.keys(P.cnt).forEach(function(k){if(!pById(k))P.cnt[k]=0});P.mix=P.mix.filter(function(q){return !!pById(q.id)})}
 function profSwitch(i){G.cur=i;P=G.profiles[i];fixP();save();TVHUE=P.hue||150;closeSheet();go('home')}
